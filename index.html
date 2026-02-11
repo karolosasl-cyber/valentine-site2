@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Για Σένα ❤️</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif;
+        background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #333;
+      }
+      h1 {
+        margin-top: 40px;
+        font-size: 3rem;
+        color: white;
+        text-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        text-align: center;
+      }
+      .container {
+        background: white;
+        width: 90%;
+        max-width: 900px;
+        border-radius: 20px;
+        padding: 30px;
+        margin: 30px 0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      }
+      .love-list {
+        columns: 2;
+        font-size: 1.1rem;
+        column-gap: 20px;
+      }
+      .gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+      }
+      .gallery img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 15px;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .gallery img:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      }
+      .upload-box {
+        border: 2px dashed #ff9a9e;
+        padding: 20px;
+        text-align: center;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: 0.2s;
+        margin-top: 10px;
+        font-size: 1rem;
+      }
+      .upload-box:hover {
+        background: #fff2f4;
+      }
+      input[type="file"] {
+        display: none;
+      }
+      @media (max-width: 700px) {
+        h1 {
+          font-size: 2.2rem;
+        }
+        .container {
+          padding: 20px;
+          margin: 15px 0;
+        }
+        .love-list {
+          columns: 1;
+        }
+        .gallery {
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+          gap: 10px;
+        }
+        .gallery img {
+          height: 120px;
+        }
+      }
+      @media (max-width: 500px) {
+        .upload-box {
+          padding: 15px;
+          font-size: 0.9rem;
+          border-radius: 12px;
+        }
+        .upload-box:hover {
+          background: #ffe6eb;
+        }
+      }
+      @media (max-width: 400px) {
+        h1 {
+          font-size: 1.8rem;
+        }
+        .upload-box {
+          padding: 12px;
+          font-size: 0.85rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Σε αγαπάω ❤️</h1>
+
+    <div class="container">
+      <h2>Σε αγαπάω σε 100 γλώσσες</h2>
+      <div class="love-list" id="loveList"></div>
+    </div>
+    </div>
+
+    <script>
+      // Δημιουργούμε μόνο μια φορά το supabase client
+      const SUPABASE_URL = "https://bavjczqaxfhjguyykhwc.supabase.co";
+      const SUPABASE_ANON_KEY =
+        "sb_publishable_VM_6T1QhU0ivfwFj41OYGg_HIRZ9jeq";
+      const supabaseClient = supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_ANON_KEY,
+      );
+
+      const gallery = document.getElementById("gallery");
+      const input = document.getElementById("photoInput");
+      const uploadStatus = document.getElementById("uploadStatus");
+
+      // 100 φράσεις "Σε αγαπάω"
+      const loves = [
+        "Σε αγαπάω (Ελληνικά)",
+        "I love you (Αγγλικά)",
+        "Te amo (Ισπανικά)",
+        "Je t'aime (Γαλλικά)",
+        "Ich liebe dich (Γερμανικά)",
+        "Ti amo (Ιταλικά)",
+        "Eu te amo (Πορτογαλικά)",
+        "Я тебя люблю (Ρώσικα)",
+        "愛してる (Ιαπωνικά)",
+        "사랑해 (Κορεάτικα)",
+        "Ik hou van jou (Ολλανδικά)",
+        "Jeg elsker dig (Δανικά)",
+        "Jag älskar dig (Σουηδικά)",
+        "Jeg elsker dig (Νορβηγικά)",
+        "Mahal kita (Φιλιππινέζικα)",
+        "Kocham cię (Πολωνικά)",
+        "S'agapo (Κυπριακά)",
+        "Te quiero (Μεξικό)",
+        "Ana behibek (Αραβικά γυναίκα)",
+        "Ana behibak (Αραβικά άντρας)",
+        "Volim te (Σερβικά)",
+        "Ljubim te (Σλοβενικά)",
+        "Te iubesc (Ρουμανικά)",
+        "Miluji tě (Τσεχικά)",
+        "Ég elska þig (Ισλανδικά)",
+        "Te dua (Αλβανικά)",
+        "Ich liebe dich (Αυστριακά Γερμανικά)",
+        "Ek is lief vir jou (Αφρικάανς)",
+        "Te dua (Κόσοβο)",
+        "Te dua (Μαυροβούνιο)",
+        "Te dua (Βόρεια Μακεδονία)",
+        "Volim te (Βοσνία)",
+        "S'jailed te (Αλβανικά διάλεκτοι)",
+        "Naku penda (Σουαχίλι)",
+        "Rwy'n dy garu di (Ουαλικά)",
+        "Ke 'o e hā 'ofa (Τόνγκα)",
+        "Mi amas vin (Εσπεράντο)",
+        "Jeg elsker dig (Γροιλανδικά)",
+        "Tôi yêu bạn (Βιετναμέζικα)",
+        "Saya cinta padamu (Ινδονησιακά)",
+        "Ngiyakuthanda (Ζουλού)",
+        "Inhloqi (Ναμίμπια)",
+        "Mahal ko ikaw (Καποβεριανά)",
+        "Aku cinta padamu (Ινδονησιακά)",
+        "Mahal kita (Σινγκαπούρη)",
+        "Eg elski teg (Φερόες)",
+        "Jeg elsker dig (Φερόες)",
+        "Ich liebe dich (Λουξεμβούργο)",
+        "Te quiero (Αργεντινή)",
+        "Jeg elsker dig (Γροιλανδικά)",
+        "Te amo (Χιλή)",
+        "Eu te amo (Βραζιλία)",
+        "Ti amo (Ελβετία)",
+        "Te dua (Κόσοβο)",
+        "Te dua (Αλβανία)",
+        "Te dua (Σκόπια)",
+        "Te amo (Πορτογαλία)",
+        "Te iubesc (Μολδαβία)",
+        "Je t'aime (Μονακό)",
+        "Ich liebe dich (Λιχτενστάιν)",
+        "Ti amo (Σαν Μαρίνο)",
+        "Te amo (Πουέρτο Ρίκο)",
+        "Eu te amo (Αντίγκουα)",
+        "Te amo (Βενεζουέλα)",
+        "Jeg elsker dig (Γροιλανδία)",
+        "Te iubesc (Ρουμανία)",
+        "Te quiero (Κολομβία)",
+        "Miluji tě (Τσεχία)",
+        "Jeg elsker dig (Δανία)",
+        "Te amo (Κούβα)",
+        "Jeg elsker dig (Δανία)",
+        "Te amo (Μεξικό)",
+        "Te iubesc (Ρουμανία)",
+        "Je t'aime (Γαλλία)",
+        "I love you (ΗΠΑ)",
+      ];
+
+      // Προβολή φράσεων
+      const loveList = document.getElementById("loveList");
+      loves.forEach((l) => {
+        const div = document.createElement("div");
+        div.textContent = l;
+        loveList.appendChild(div);
+      });
+
+      // Φόρτωσε υπάρχουσες εικόνες
+      async function loadImages() {
+        const { data, error } = await supabaseClient.storage
+          .from("photos")
+          .list("", { limit: 100 });
+        if (error) {
+          console.error(error);
+          return;
+        }
+        for (const file of data) {
+          const { data: urlData } = supabaseClient.storage
+            .from("photos")
+            .getPublicUrl(file.name);
+          const img = document.createElement("img");
+          img.src = urlData.publicUrl;
+          gallery.appendChild(img);
+        }
+      }
+
+      loadImages();
+
+      // Upload νέες εικόνες
+      input.addEventListener("change", async function () {
+        uploadStatus.textContent = "Uploading...";
+        const files = [...this.files];
+        for (const file of files) {
+          const fileName = Date.now() + "-" + file.name;
+          const { data, error } = await supabaseClient.storage
+            .from("photos")
+            .upload(fileName, file);
+          if (error) {
+            console.error(error);
+            uploadStatus.textContent = "Upload error: " + error.message;
+            continue;
+          }
+          const { data: urlData } = supabaseClient.storage
+            .from("photos")
+            .getPublicUrl(fileName);
+          const img = document.createElement("img");
+          img.src = urlData.publicUrl;
+          gallery.appendChild(img);
+        }
+        uploadStatus.textContent = "Upload επιτυχές!";
+      });
+    </script>
+  </body>
+</html>
